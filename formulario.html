@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Demanda Inteligente</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #b45309;
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: var(--primary);
+            margin-top: 0;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        input[type="text"], input[type="email"], select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+        }
+        .conditional-box {
+            background-color: #f1f5f9;
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover {
+            background-color: #172554;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .back-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h2>Formulario Base de Demanda</h2>
+            
+            <form id="demandForm" onsubmit="procesarFormulario(event)">
+                <div class="form-group">
+                    <label for="nombre">Nombre Completo del Solicitante:</label>
+                    <input type="text" id="nombre" required placeholder="Ej. Juan Pérez">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoCaso">Seleccione el Tipo de Trámite:</label>
+                    <select id="tipoCaso" onchange="mostrarCamposCondicionales()" required>
+                        <option value="">-- Seleccione una opción --</option>
+                        <option value="divorcio">Divorcio</option>
+                        <option value="pension">Pensión Alimenticia</option>
+                    </select>
+                </div>
+
+                <div id="seccionDivorcio" class="conditional-box">
+                    <label style="color: var(--primary); margin-bottom: 0.75rem;">Requisitos para Divorcio:</label>
+                    <div class="form-group">
+                        <label for="tiempoMatrimonio">Años de Matrimonio:</label>
+                        <input type="text" id="tiempoMatrimonio" placeholder="Ej. 5 años">
+                    </div>
+                    <div class="form-group">
+                        <label for="hijosMatrimonio">¿Existen hijos menores de edad dentro del matrimonio?</label>
+                        <select id="hijosMatrimonio">
+                            <option value="no">No</option>
+                            <option value="si">Sí</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="seccionPension" class="conditional-box">
+                    <label style="color: var(--primary); margin-bottom: 0.75rem;">Requisitos para Pensión Alimenticia:</label>
+                    <div class="form-group">
+                        <label for="numHijos">Número de hijos menores a cargo:</label>
+                        <input type="text" id="numHijos" placeholder="Ej. 2">
+                    </div>
+                    <div class="form-group">
+                        <label for="infoDemandado">Nombre y lugar de trabajo del demandado (si se conoce):</label>
+                        <textarea id="infoDemandado" rows="2" placeholder="Ej. Pedro Álvares, trabaja en Empresa X"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Enviar Datos al Abogado</button>
+            </form>
+
+            <a href="index.html" class="back-link">← Volver al Inicio</a>
+        </div>
+    </div>
+
+    <script>
+        function mostrarCamposCondicionales() {
+            var tipoCaso = document.getElementById('tipoCaso').value;
+            var seccionDivorcio = document.getElementById('seccionDivorcio');
+            var seccionPension = document.getElementById('seccionPension');
+
+            // Ocultar ambas secciones inicialmente
+            seccionDivorcio.style.display = 'none';
+            seccionPension.style.display = 'none';
+
+            // Mostrar según selección
+            if (tipoCaso === 'divorcio') {
+                seccionDivorcio.style.display = 'block';
+            } else if (tipoCaso === 'pension') {
+                seccionPension.style.display = 'block';
+            }
+        }
+
+        function procesarFormulario(event) {
+            event.preventDefault();
+            var nombre = document.getElementById('nombre').value;
+            var tipo = document.getElementById('tipoCaso').value;
+            
+            alert('¡Demo Exitosa, ' + nombre + '! Has seleccionado un trámite de ' + tipo.toUpperCase() + '. En la versión Backend final de Pixel & Data, este formulario procesará las variables y enviará un reporte estructurado directo al correo o WhatsApp del Abogado.');
+        }
+    </script>
+
+</body>
+</html>
